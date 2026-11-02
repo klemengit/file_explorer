@@ -72,17 +72,27 @@ var commandSet []command
 
 func init() {
 	commandSet = []command{
-		{keys: []string{"tab"}, desc: "switch active pane", when: notChoosing, run: func(m model) (tea.Model, tea.Cmd) {
+		{keys: []string{"tab"}, desc: "switch active pane", when: twoPanes, run: func(m model) (tea.Model, tea.Cmd) {
 			m.active = 1 - m.active
 			// Looking at a pane again is as good a moment as any to make sure
 			// it still says what the directory says.
 			m.autoRefresh(true)
 			return m, nil
 		}},
-		{keys: []string{"f5"}, desc: "copy to other pane", when: func(m model) bool { return notChoosing(m) && hasTarget(m) }, run: func(m model) (tea.Model, tea.Cmd) {
+		{keys: []string{"w"}, desc: "one pane / two panes", alt: "close hide only", when: notChoosing, run: func(m model) (tea.Model, tea.Cmd) {
+			// The pane you are in is the one that stays; the other keeps its
+			// directory and cursor for when it comes back.
+			m.single = !m.single
+			m.layout()
+			if !m.single {
+				m.autoRefresh(true)
+			}
+			return m, nil
+		}},
+		{keys: []string{"f5"}, desc: "copy to other pane", when: func(m model) bool { return twoPanes(m) && hasTarget(m) }, run: func(m model) (tea.Model, tea.Cmd) {
 			return m, m.transfer(false)
 		}},
-		{keys: []string{"f6"}, desc: "move to other pane", when: func(m model) bool { return notChoosing(m) && hasTarget(m) }, run: func(m model) (tea.Model, tea.Cmd) {
+		{keys: []string{"f6"}, desc: "move to other pane", when: func(m model) bool { return twoPanes(m) && hasTarget(m) }, run: func(m model) (tea.Model, tea.Cmd) {
 			return m, m.transfer(true)
 		}},
 		{keys: []string{"h", "left"}, desc: "parent directory", run: func(m model) (tea.Model, tea.Cmd) {

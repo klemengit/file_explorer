@@ -90,6 +90,7 @@ open-with menu picks up any of a broad set of apps found on your `PATH`.
 ```bash
 fe            # browse the current directory
 fe ~/code     # browse a specific directory
+fe -1         # start with one pane instead of two (also --single)
 fe --version  # which build is this
 
 # as a file dialog: write the chosen path(s) to OUT and quit
@@ -112,6 +113,7 @@ very narrow terminals.
 | `g` + key          | go to a directory — `gd` Downloads, `gh` home, … |
 | `G`                | go to bottom                             |
 | `ctrl-d` / `ctrl-u`| half page down / up                      |
+| `w`                | one pane / two panes                     |
 | `V`                | visual select (`j`/`k` extend, `V` keeps)|
 | `space`            | select / deselect, then move down        |
 | `esc`              | leave visual mode / clear the selection  |
@@ -242,6 +244,13 @@ That one path is written on exit to
 `${XDG_STATE_HOME:-~/.local/state}/fe/right-pane`. If it has since been deleted
 — an unplugged drive, say — the right pane just opens alongside the left one.
 Delete the file to forget it.
+
+### One pane (`w`, `-1`)
+
+`w` hides the pane you are not in and gives the one you are in the full width;
+`w` again brings the other back, still in the directory you left it in. While
+there is only one pane, `tab` and `F5` / `F6` do nothing. To start that way,
+run `fe -1` (or `fe --single`) — a shell alias makes it the default.
 
 ### Keeping up with the directory (`ctrl-r`)
 

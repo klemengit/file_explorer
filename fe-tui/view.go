@@ -302,10 +302,11 @@ func (m model) driveStatusLine(inner int) string {
 }
 
 // dualView renders both panes in side-by-side bordered boxes (the active pane
-// highlighted) with the shared footer full-width beneath.
+// highlighted) with the shared footer full-width beneath. With one pane, only
+// the active one is drawn, full width.
 func (m model) dualView() string {
-	if m.choosing() {
-		return m.paneBox(&m.panes[0], true) + "\n" + m.footer()
+	if m.onePane() {
+		return m.paneBox(m.cur(), true) + "\n" + m.footer()
 	}
 	left := m.paneBox(&m.panes[0], m.active == 0)
 	right := m.paneBox(&m.panes[1], m.active == 1)
@@ -498,7 +499,11 @@ func (m model) footer() string {
 	if m.choosing() {
 		return hintStyle.Render(truncate(m.chooserHint(), m.width))
 	}
-	hint := "hjkl move · tab switch pane · V/space select · F5/F6 copy/move · / filter · f find · y/x/p yank/cut/paste · a new · r rename · d delete · ? help · q quit"
+	panes := "tab switch pane · w one pane · F5/F6 copy/move"
+	if m.single {
+		panes = "w two panes"
+	}
+	hint := "hjkl move · " + panes + " · V/space select · / filter · f find · y/x/p yank/cut/paste · a new · r rename · d delete · ? help · q quit"
 	return hintStyle.Render(truncate(hint, m.width))
 }
 

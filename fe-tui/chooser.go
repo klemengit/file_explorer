@@ -30,6 +30,14 @@ func (m model) choosing() bool { return m.choose != nil }
 // notChoosing gates the commands that only make sense with two panes.
 func notChoosing(m model) bool { return !m.choosing() }
 
+// onePane reports whether only the active pane is on screen: the user closed
+// the other one, or fe is a file dialog, which never shows two.
+func (m model) onePane() bool { return m.single || m.choosing() }
+
+// twoPanes is onePane's opposite, for the commands that need the other pane
+// to be visible.
+func twoPanes(m model) bool { return !m.onePane() }
+
 // chooserHint is the footer's key line while choosing: the keys that answer
 // the dialog first, then the few that get you about.
 func (m model) chooserHint() string {

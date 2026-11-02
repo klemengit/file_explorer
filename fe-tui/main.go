@@ -84,7 +84,8 @@ type copyResultMsg struct {
 
 // pane holds the browse state for one directory view: its listing, cursor,
 // scroll offset, sort/visibility flags, and its own render box (width/height).
-// The app always shows two panes side by side, commander-style.
+// The app shows two panes side by side, commander-style, unless it is down
+// to one (see model.single).
 type pane struct {
 	dir     string
 	allRows []row
@@ -114,6 +115,10 @@ type pane struct {
 type model struct {
 	panes  [2]pane
 	active int // 0 = left, 1 = right
+
+	// single hides the inactive pane and gives the active one the whole
+	// width. The hidden pane keeps its state, so w brings it back as it was.
+	single bool
 
 	// Set when fe runs as a file dialog (--choose); see chooser.go.
 	choose *chooser
@@ -615,14 +620,14 @@ func (m model) Init() tea.Cmd { return refreshTick() }
 // the terminal size, then re-clamps both panes' scroll offsets.
 func (m *model) layout() {
 	leftOuter := m.width / 2
-	if m.choosing() {
-		leftOuter = m.width
-	}
 	rightOuter := m.width - leftOuter
 	// Each pane is drawn inside a 1-cell border, so its content width is the
 	// box width minus the two border columns.
 	m.panes[0].width = leftOuter - 2
 	m.panes[1].width = rightOuter - 2
+	if m.onePane() {
+		m.cur().width = m.width - 2
+	}
 	if m.panes[0].width < 1 {
 		m.panes[0].width = 1
 	}
@@ -1598,11 +1603,12 @@ func fuzzyMatch(pattern, s string) bool {
 // a plain `go build` leaves it as "dev".
 var version = "dev"
 
-const usage = `usage: fe [directory]
+const usage = `usage: fe [-1] [directory]
        fe --choose OUT [--multiple] [--directory] [--save NAME] [directory]
 
 Browses the current directory, or the one given. Press ? inside fe for the
-key bindings, or : for the command palette.
+key bindings, or : for the command palette. -1 (--single) starts with one
+pane instead of two; w toggles the second one.
 
 --choose runs fe as a file dialog: the chosen paths are written to OUT, one
 per line, and quitting without choosing leaves OUT empty. --multiple allows
@@ -1610,6 +1616,7 @@ several, --directory chooses a folder, and --save NAME asks where to save NAME.`
 
 func main() {
 	start := "."
+	single := false
 	var ch *chooser
 	args := os.Args[1:]
 	for i := 0; i < len(args); i++ {
@@ -1629,6 +1636,8 @@ func main() {
 		case "-h", "--help":
 			fmt.Println(usage)
 			return
+		case "-1", "--single":
+			single = true
 		case "--choose":
 			if ch == nil {
 				ch = &chooser{}
@@ -1668,6 +1677,7 @@ func main() {
 	// it was left last time, falling back to the same directory.
 	m := newModel(abs)
 	m.choose = ch
+	m.single = single
 	if last := loadRightPane(); ch == nil && last != "" && last != abs {
 		if err := m.panes[1].enterDir(last, ""); err != nil {
 			m.panes[1].enterDir(abs, "")
