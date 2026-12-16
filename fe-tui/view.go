@@ -56,6 +56,8 @@ func padRight(s string, w int) string {
 
 func fgColorFor(r row) lipgloss.Color {
 	switch {
+	case r.isHere:
+		return lipgloss.Color(colGreen)
 	case r.isParent:
 		return lipgloss.Color(colComment)
 	case r.isDir:
@@ -69,6 +71,8 @@ func fgColorFor(r row) lipgloss.Color {
 
 func styleFor(r row) lipgloss.Style {
 	switch {
+	case r.isHere:
+		return hereStyle
 	case r.isParent:
 		return parentStyle
 	case r.isDir:

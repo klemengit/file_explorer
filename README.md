@@ -651,11 +651,14 @@ between, which a dialog never does — and a footer saying what was asked for:
 | Dialog | Keys |
 |---|---|
 | Open a file | `enter` on a file chooses it; `enter` on a folder goes in |
-| Open several files | `space` / `V` to select, then `enter` or `ctrl-s` |
-| Choose a folder | go into it, then `ctrl-s` |
-| Save | go to the folder, `ctrl-s`, confirm or edit the suggested name; `enter` on an existing file replaces it (after asking) |
+| Open several files | `space` / `V` to select, then `enter` |
+| Choose a folder | go into it, then `enter` on the first line, "choose this folder" |
+| Save | go to the folder, `enter` on the first line, "save here as …", then confirm or edit the name; `enter` on an existing file replaces it (after asking) |
 | Any | `ctrl-l` and a path: a folder is opened, a file is chosen, a new name is saved as |
 | Any | `q` / `ctrl-c` cancels |
+
+The cursor starts on that first line in every folder you go into, so saving is
+`enter` twice. `ctrl-s` does the same from any line.
 
 Everything else still works — `/` filter, `f` deep find, `b` bookmarks, `g`
 chords, `Z` zoxide, and `a` to make a new folder before saving into it.

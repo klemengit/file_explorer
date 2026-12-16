@@ -14,7 +14,7 @@ func chooserModel(t *testing.T, c chooser) (model, string) {
 	t.Helper()
 	m, dir := selModel(t)
 	c.out = filepath.Join(t.TempDir(), "out")
-	m.choose = &c
+	m.startChooser(&c)
 	m.layout()
 	return m, dir
 }
@@ -99,7 +99,7 @@ func TestChooserSingleRefusesSeveral(t *testing.T) {
 
 func TestChooserDirectory(t *testing.T) {
 	m, dir := chooserModel(t, chooser{dirs: true})
-	m = press(t, m, keyRune('j'), keyEnter) // a file: ignored
+	m = press(t, m, keyRune('j'), keyRune('j'), keyEnter) // a file: ignored
 	if answer(t, m) != "" {
 		t.Fatal("a file should not answer a folder dialog")
 	}
@@ -134,7 +134,7 @@ func TestChooserSaveOverExistingAsks(t *testing.T) {
 		t.Fatal("declining should not answer")
 	}
 	// Enter on an existing file offers to replace it too.
-	m = press(t, m, keyRune('j'), keyEnter)
+	m = press(t, m, keyRune('j'), keyRune('j'), keyEnter)
 	if m.mode != modeConfirm {
 		t.Fatalf("enter on a file should ask to replace it, mode = %v", m.mode)
 	}
@@ -152,5 +152,49 @@ func TestChooserQuitCancels(t *testing.T) {
 	}
 	if answer(t, m) != "" {
 		t.Error("quitting should leave the answer empty")
+	}
+}
+
+// Enter alone saves: the cursor starts on the row that answers, in the first
+// directory and in every one gone into.
+func TestChooserEnterSavesHere(t *testing.T) {
+	m, dir := chooserModel(t, chooser{saveName: "report.pdf"})
+	sub := filepath.Join(dir, "0sub")
+	if err := os.Mkdir(sub, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	m.reload()
+	if !strings.Contains(strip(m.View()), "save here as report.pdf") {
+		t.Fatal("the save row is not shown")
+	}
+	first := enter(t, press(t, m, keyEnter))
+	if got := answer(t, first); got != filepath.Join(dir, "report.pdf")+"\n" {
+		t.Errorf("answer = %q", got)
+	}
+	m = press(t, m, keyRune('j'), keyRune('j'), keyEnter) // into 0sub
+	m = enter(t, press(t, m, keyEnter))
+	if got := answer(t, m); got != filepath.Join(sub, "report.pdf")+"\n" {
+		t.Errorf("after going in, answer = %q", got)
+	}
+}
+
+func TestChooserEnterChoosesFolder(t *testing.T) {
+	m, dir := chooserModel(t, chooser{dirs: true})
+	if got := answer(t, press(t, m, keyEnter)); got != dir+"\n" {
+		t.Errorf("answer = %q, want %q", got, dir+"\n")
+	}
+}
+
+// The row is not an entry: nothing can select, delete or rename it, and a
+// dialog that is answered by a file has none.
+func TestChooserHereRowIsNotAnEntry(t *testing.T) {
+	m, _ := chooserModel(t, chooser{saveName: "x"})
+	m = press(t, m, tea.KeyMsg{Type: tea.KeySpace}, keyRune('g'), keyRune('g'))
+	if got := m.cur().targets(); len(got) != 0 {
+		t.Errorf("targets = %v", got)
+	}
+	open, _ := chooserModel(t, chooser{})
+	if r, _ := open.cur().current(); r.isHere {
+		t.Error("an open dialog should have no such row")
 	}
 }

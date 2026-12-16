@@ -18,6 +18,7 @@ var (
 	dirStyle     = lipgloss.NewStyle().Foreground(lipgloss.Color(colBlue)).Bold(true)
 	linkStyle    = lipgloss.NewStyle().Foreground(lipgloss.Color(colCyan))
 	fileStyle    = lipgloss.NewStyle().Foreground(lipgloss.Color(colFg))
+	hereStyle    = lipgloss.NewStyle().Foreground(lipgloss.Color(colGreen))
 	parentStyle  = lipgloss.NewStyle().Foreground(lipgloss.Color(colComment))
 	cursorStyle  = lipgloss.NewStyle().Background(lipgloss.Color(colSelBg)).Bold(true)
 	pointerStyle = lipgloss.NewStyle().Foreground(lipgloss.Color(colBlue))

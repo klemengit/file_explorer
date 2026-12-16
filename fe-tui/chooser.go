@@ -25,6 +25,25 @@ type chooser struct {
 	saveName string // a save dialog, suggesting this file name
 }
 
+// startChooser turns a fresh model into a file dialog. Saving a file and
+// choosing a folder are answered by a directory, and enter on a directory goes
+// into it, so those dialogs get a row of their own for enter to answer on. It
+// comes first: the cursor is on it in every directory you go into.
+func (m *model) startChooser(c *chooser) {
+	m.choose = c
+	here := ""
+	switch {
+	case c.saveName != "":
+		here = "[ save here as " + c.saveName + " ]"
+	case c.dirs:
+		here = "[ choose this folder ]"
+	}
+	for i := range m.panes {
+		m.panes[i].here = here
+		m.panes[i].reload("")
+	}
+}
+
 func (m model) choosing() bool { return m.choose != nil }
 
 // notChoosing gates the commands that only make sense with two panes.
@@ -44,11 +63,11 @@ func (m model) chooserHint() string {
 	c := m.choose
 	switch {
 	case c.saveName != "":
-		return "SAVE '" + c.saveName + "' · ctrl+s save here · ctrl+l type a path · enter on a file replaces it · a new folder · / filter · q cancel"
+		return "SAVE '" + c.saveName + "' · enter save here / go in · ctrl+l type a path · a new folder · / filter · q cancel"
 	case c.dirs:
-		return "CHOOSE FOLDER · enter go in · ctrl+s choose this folder · ctrl+l type a path · space select · q cancel"
+		return "CHOOSE FOLDER · enter choose this folder / go in · ctrl+l type a path · q cancel"
 	case c.multiple:
-		return "OPEN FILES · enter choose · space select · ctrl+s choose selection · ctrl+l type a path · / filter · f find · q cancel"
+		return "OPEN FILES · space select · enter choose · ctrl+l type a path · / filter · f find · q cancel"
 	}
 	return "OPEN FILE · enter choose · ctrl+l type a path · / filter · f find · b bookmarks · q cancel"
 }
@@ -60,6 +79,9 @@ func (m model) chooseSelected() (tea.Model, tea.Cmd) {
 	r, ok := p.current()
 	if !ok {
 		return m, nil
+	}
+	if r.isHere {
+		return m.chooseHere()
 	}
 	if !r.isParent && len(p.marked) == 0 && !p.visual {
 		target := filepath.Join(p.dir, r.name)
@@ -81,7 +103,7 @@ func (m model) chooseSelected() (tea.Model, tea.Cmd) {
 	return m.openSelected()
 }
 
-// chooseHere is ctrl+s: save into this directory, choose it as the folder, or
+// chooseHere is enter on the first row, or ctrl+s from anywhere: save into this directory, choose it as the folder, or
 // choose the selection.
 func (m model) chooseHere() (tea.Model, tea.Cmd) {
 	p := m.cur()

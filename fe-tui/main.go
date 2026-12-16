@@ -63,7 +63,8 @@ type row struct {
 	name     string
 	isDir    bool
 	isLink   bool
-	isParent bool
+	isParent bool // ".." and the isHere row: not an entry, so never acted on
+	isHere   bool // a file dialog's first row, which answers with this directory
 	size     int64
 	modTime  time.Time
 }
@@ -103,6 +104,10 @@ type pane struct {
 	sortMode sortMode
 	showDirs bool
 	showDots bool
+
+	// here labels the row above ".." that answers a file dialog with the
+	// directory being shown; "" means there is none. See chooser.go.
+	here string
 
 	// Multi-selection. marked holds the names of entries picked with space (or
 	// committed from a visual range); visual/anchor describe a live vim-style
@@ -396,7 +401,10 @@ func (p *pane) reload(filter string) error {
 	if err != nil {
 		entries = nil
 	}
-	p.allRows = make([]row, 0, len(entries)+1)
+	p.allRows = make([]row, 0, len(entries)+2)
+	if p.here != "" {
+		p.allRows = append(p.allRows, row{label: p.here, isParent: true, isHere: true})
+	}
 	p.allRows = append(p.allRows, row{label: "..", isParent: true})
 	for _, e := range entries {
 		label := e.name
@@ -1679,7 +1687,9 @@ func main() {
 	// The left pane opens where fe was invoked; the right one picks up where
 	// it was left last time, falling back to the same directory.
 	m := newModel(abs)
-	m.choose = ch
+	if ch != nil {
+		m.startChooser(ch)
+	}
 	m.single = single
 	if last := loadRightPane(); ch == nil && last != "" && last != abs {
 		if err := m.panes[1].enterDir(last, ""); err != nil {
