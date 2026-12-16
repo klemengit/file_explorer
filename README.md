@@ -111,6 +111,7 @@ very narrow terminals.
 | `l` / `→` / `enter`| enter directory / open file              |
 | `gg`               | go to top                                |
 | `g` + key          | go to a directory — `gd` Downloads, `gh` home, … |
+| `ctrl-l`           | go to a typed path (`tab` completes)     |
 | `G`                | go to bottom                             |
 | `ctrl-d` / `ctrl-u`| half page down / up                      |
 | `w`                | one pane / two panes                     |
@@ -233,6 +234,15 @@ d  =   /mnt/big/downloads     # replaces the built-in gd
 `~` is expanded, `#` starts a comment, and an `=` between the two is optional.
 A key that already exists is replaced where it stands; anything else is added
 after the built-ins. `gg` is the one chord that can't be rebound.
+
+### Typing a path (`ctrl-l`)
+
+`ctrl-l` opens a window to type or paste a path into, and `enter` goes there. A
+file's path goes to its folder with the cursor on the file. `~` works, a path
+without a leading `/` counts from the current directory, and a pasted `file://`
+link or quoted path is understood. `tab` completes names and lists the matches
+when there are several. A path that doesn't exist keeps the window open, so you
+can correct it.
 
 ### Where the panes start
 
@@ -644,6 +654,7 @@ between, which a dialog never does — and a footer saying what was asked for:
 | Open several files | `space` / `V` to select, then `enter` or `ctrl-s` |
 | Choose a folder | go into it, then `ctrl-s` |
 | Save | go to the folder, `ctrl-s`, confirm or edit the suggested name; `enter` on an existing file replaces it (after asking) |
+| Any | `ctrl-l` and a path: a folder is opened, a file is chosen, a new name is saved as |
 | Any | `q` / `ctrl-c` cancels |
 
 Everything else still works — `/` filter, `f` deep find, `b` bookmarks, `g`

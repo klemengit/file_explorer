@@ -30,6 +30,7 @@ const (
 	modePalette
 	modeProps
 	modeSaveAs // the chooser's save-as name; see chooser.go
+	modeGoPath // a path to go to; see gopath.go
 )
 
 type confirmKind int
@@ -753,6 +754,8 @@ func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			return m.updateFilter(msg)
 		case modeRename, modeCreate, modeOpenWith, modeArchive, modeSaveAs:
 			return m.updatePrompt(msg)
+		case modeGoPath:
+			return m.updateGoPath(msg)
 		case modeConfirm:
 			return m.updateConfirm(msg)
 		case modePicker:

@@ -251,6 +251,10 @@ func init() {
 			m.applyView()
 			return m, m.ti.Focus()
 		}},
+		{keys: []string{"ctrl+l"}, desc: "go to a typed path", alt: "cd location address enter jump", run: func(m model) (tea.Model, tea.Cmd) {
+			m.startGoPath()
+			return m, nil
+		}},
 		{keys: []string{"f"}, desc: "deep find", alt: "search recursive", run: func(m model) (tea.Model, tea.Cmd) {
 			return m.openPicker(pickFind)
 		}},

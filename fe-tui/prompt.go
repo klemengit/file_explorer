@@ -25,7 +25,7 @@ const (
 // you type.
 func (m model) promptModal() bool {
 	switch m.mode {
-	case modeFilter, modeRename, modeCreate, modeOpenWith, modeArchive, modeConfirm, modeSaveAs:
+	case modeFilter, modeRename, modeCreate, modeOpenWith, modeArchive, modeConfirm, modeSaveAs, modeGoPath:
 		return true
 	}
 	return false
@@ -45,6 +45,8 @@ func (m model) promptTitle() string {
 		return "zip as"
 	case modeSaveAs:
 		return "save as"
+	case modeGoPath:
+		return "go to path"
 	case modeOpenWith:
 		return "open with"
 	case modeConfirm:
@@ -62,6 +64,8 @@ func (m model) promptHint() string {
 		// The two ways out differ in what they do with the match, not in
 		// whether they keep it: enter opens it, esc leaves the cursor on it.
 		return "↑↓ move · enter open · esc keep it"
+	case modeGoPath:
+		return "tab complete · enter go · esc cancel"
 	}
 	return "enter confirm · esc cancel"
 }
@@ -72,7 +76,7 @@ func (m model) promptHint() string {
 // question is its body.
 func (m model) promptContext() string {
 	switch m.mode {
-	case modeRename, modeCreate, modeArchive, modeOpenWith, modeSaveAs:
+	case modeRename, modeCreate, modeArchive, modeOpenWith, modeSaveAs, modeGoPath:
 		return m.promptSubject
 	}
 	return ""

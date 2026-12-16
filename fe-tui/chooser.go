@@ -44,13 +44,13 @@ func (m model) chooserHint() string {
 	c := m.choose
 	switch {
 	case c.saveName != "":
-		return "SAVE '" + c.saveName + "' · ctrl+s save here · enter on a file replaces it · a new folder · / filter · q cancel"
+		return "SAVE '" + c.saveName + "' · ctrl+s save here · ctrl+l type a path · enter on a file replaces it · a new folder · / filter · q cancel"
 	case c.dirs:
-		return "CHOOSE FOLDER · enter go in · ctrl+s choose this folder · space select · q cancel"
+		return "CHOOSE FOLDER · enter go in · ctrl+s choose this folder · ctrl+l type a path · space select · q cancel"
 	case c.multiple:
-		return "OPEN FILES · enter choose · space select · ctrl+s choose selection · / filter · f find · q cancel"
+		return "OPEN FILES · enter choose · space select · ctrl+s choose selection · ctrl+l type a path · / filter · f find · q cancel"
 	}
-	return "OPEN FILE · enter choose · / filter · f find · b bookmarks · q cancel"
+	return "OPEN FILE · enter choose · ctrl+l type a path · / filter · f find · b bookmarks · q cancel"
 }
 
 // chooseSelected is enter while choosing: directories are still walked into,
